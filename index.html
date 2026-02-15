@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>لعبة الحروف</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #f9fafb;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    .letters {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      max-width: 600px;
+      margin: 20px auto;
+    }
+    .letter-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .letter-btn:disabled {
+      background: #4b5563;
+      cursor: default;
+    }
+    .letter-btn:hover:not(:disabled) {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    .question-box {
+      margin: 20px auto;
+      max-width: 600px;
+      background: #111827;
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .score-board {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .team {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+    .team-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .score-btns {
+      margin-top: 8px;
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+    .score-btns button {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .plus {
+      background: #16a34a;
+      color: white;
+    }
+    .minus {
+      background: #b91c1c;
+      color: white;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    .controls button {
+      padding: 8px 16px;
+      margin: 0 5px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .reset-letters {
+      background: #eab308;
+    }
+    .reset-scores {
+      background: #f97316;
+    }
+    @media (max-width: 600px) {
+      .letters {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>لعبة الحروف (نسختك الخاصة)</h1>
+  <p>اضغط على أي حرف لعرض سؤال، وزيد الأسئلة من الكود بسهولة.</p>
+
+  <div class="letters" id="lettersContainer"></div>
+
+  <div class="question-box" id="questionBox">
+    اضغط على حرف لعرض سؤال…
+  </div>
+
+  <div class="score-board">
+    <div class="team" id="team1">
+      <div class="team-name">فريق 1</div>
+      <div>النقاط: <span id="score1">0</span></div>
+      <div class="score-btns">
+        <button class="plus" onclick="changeScore(1, 1)">+1</button>
+        <button class="minus" onclick="changeScore(1, -1)">-1</button>
+      </div>
+    </div>
+    <div class="team" id="team2">
+      <div class="team-name">فريق 2</div>
+      <div>النقاط: <span id="score2">0</span></div>
+      <div class="score-btns">
+        <button class="plus" onclick="changeScore(2, 1)">+1</button>
+        <button class="minus" onclick="changeScore(2, -1)">-1</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="reset-letters" onclick="resetLetters()">إعادة تفعيل الحروف</button>
+    <button class="reset-scores" onclick="resetScores()">تصفير النقاط</button>
+  </div>
+
+  <script>
+    // الحروف العربية المستخدمة
+    const letters = [
+      "أ","ب","ت","ث","ج","ح","خ",
+      "د","ذ","ر","ز","س","ش","ص",
+      "ض","ط","ظ","ع","غ","ف","ق",
+      "ك","ل","م","ن","هـ","و","ي"
+    ];
+
+    // بنك الأسئلة: عدّل وأضف وغيّر براحتك
+    // كل حرف مصفوفة أسئلة، وتقدر تضيف أسئلة كثيرة
+    const questionsBank = {
+      "أ": [
+        "ما أول سورة في القرآن؟",
+        "ما اسم أول بيت وُضع للناس لعبادة الله؟"
+      ],
+      "ب": [
+        "ما عاصمة المملكة العربية السعودية؟",
+        "اذكر دولة عربية تبدأ بحرف الباء."
+      ],
+      "ت": [
+        "ما العملية التي تصنع فيها النباتات غذاءها؟",
+        "اذكر اسم شهر هجري يبدأ بحرف التاء."
+      ],
+      "ث": [
+        "اذكر اسم حيوان يبدأ بحرف الثاء.",
+        "كم ثلث العدد 9؟"
+      ],
+      "ج": [
+        "ما الحيوان الذي يُلقب بملك الغابة؟",
+        "اذكر مدينة عربية تبدأ بحرف الجيم."
+      ],
+      "ح": [
+        "ما اسم البحر الذي تطل عليه السعودية ومصر؟",
+        "اذكر شيئا حارا نأكله ويبدأ بحرف الحاء."
+      ],
+      "خ": [
+        "اذكر مهنة تبدأ بحرف الخاء.",
+        "شيء نلبسه عند البرد يبدأ بحرف الخاء."
+      ],
+      "د": [
+        "في أي يوم تبدأ عطلة نهاية الأسبوع في السعودية؟",
+        "اذكر دولة عربية تبدأ بحرف الدال."
+      ],
+      "ذ": [
+        "اذكر شيئًا في الوجه يبدأ بحرف الذال.",
+        "اذكر كلمة تدل على الذكاء."
+      ],
+      "ر": [
+        "ما اسم الشهر الذي نصوم فيه؟",
+        "اذكر لونًا يبدأ بحرف الراء."
+      ],
+      "ز": [
+        "ما الحشرة التي تنتج العسل؟",
+        "اذكر مدينة سعودية تبدأ بحرف الزاي."
+      ],
+      "س": [
+        "كم عدد الحواس عند الإنسان؟",
+        "اذكر نبيًا يبدأ اسمه بحرف السين."
+      ],
+      "ش": [
+        "اذكر اسم دولة عربية يبدأ بحرف الشين.",
+        "شيء نشربه ساخنًا ويبدأ بحرف الشين."
+      ],
+      "ص": [
+        "اذكر صلاة من الصلوات الخمس تبدأ بحرف الصاد.",
+        "اذكر صفة جميلة تبدأ بحرف الصاد."
+      ],
+      "ض": [
+        "اذكر اسم حيوان يبدأ بحرف الضاد.",
+        "اذكر كلمة تدل على الضيافة."
+      ],
+      "ط": [
+        "ما أطول نهر في العالم؟",
+        "اذكر مهنة تبدأ بحرف الطاء."
+      ],
+      "ظ": [
+        "ما عكس كلمة (ليل)؟",
+        "اذكر كلمة فيها حرف الظاء تدل على الوقت."
+      ],
+      "ع": [
+        "ما اسم الكوكب الذي نعيش عليه؟",
+        "اذكر دولة عربية تبدأ بحرف العين."
+      ],
+      "غ": [
+        "اذكر حيوانًا بريًا يبدأ بحرف الغين.",
+        "اذكر لونًا يبدأ بحرف الغين."
+      ],
+      "ف": [
+        "ما العضو الذي يضخ الدم في جسم الإنسان؟",
+        "اذكر فاكهة تبدأ بحرف الفاء."
+      ],
+      "ق": [
+        "ما اسم العملة في السعودية؟",
+        "اذكر سورة من القرآن تبدأ بحرف القاف."
+      ],
+      "ك": [
+        "ما الأداة التي نستخدمها للكتابة على الورق؟",
+        "اذكر مهنة تبدأ بحرف الكاف."
+      ],
+      "ل": [
+        "اذكر حيوانًا أليفًا يبدأ بحرف اللام.",
+        "اذكر عاصمة دولة عربية تبدأ بحرف اللام."
+      ],
+      "م": [
+        "ما أكبر قارة في العالم من حيث المساحة؟",
+        "اذكر اسم نبي يبدأ بحرف الميم."
+      ],
+      "ن": [
+        "اذكر اسم نهر مشهور يبدأ بحرف النون.",
+        "اذكر مدينة سعودية تبدأ بحرف النون."
+      ],
+      "هـ": [
+        "اذكر شيئًا في الجسم يبدأ بحرف الهاء.",
+        "اذكر دولة عربية تبدأ بحرف الهاء."
+      ],
+      "و": [
+        "ماذا نحمل عند نزول المطر حتى لا نبتل؟",
+        "اذكر سورة في القرآن تبدأ بحرف الواو."
+      ],
+      "ي": [
+        "اذكر اسم شهر ميلادي يبدأ بحرف الياء (بالعربية).",
+        "اذكر اسم دولة تبدأ بحرف الياء (بالعربية)."
+      ]
+    };
+
+    const lettersContainer = document.getElementById("lettersContainer");
+    const questionBox = document.getElementById("questionBox");
+
+    // إنشاء أزرار الحروف
+    letters.forEach(letter => {
+      const btn = document.createElement("button");
+      btn.textContent = letter;
+      btn.className = "letter-btn";
+      btn.onclick = () => showQuestion(letter, btn);
+      lettersContainer.appendChild(btn);
+    });
+
+    function showQuestion(letter, button) {
+      const list = questionsBank[letter] || [];
+      if (list.length === 0) {
+        questionBox.textContent = "لا توجد أسئلة لهذا الحرف (أضف أسئلة من الكود).";
+        return;
+      }
+      const randomIndex = Math.floor(Math.random() * list.length);
+      const q = list[randomIndex];
+      questionBox.textContent = حرف (${letter}): ${q};
+      // تعطيل الحرف بعد استخدامه (تقدر تشيل السطر لو ما تبيه)
+      button.disabled = true;
+    }
+
+    // النقاط
+    function changeScore(teamNumber, delta) {
+      const span = document.getElementById("score" + teamNumber);
+      let current = parseInt(span.textContent, 10);
+      current += delta;
+      if (current < 0) current = 0;
+      span.textContent = current;
+    }
+
+    // إعادة تفعيل الحروف
+    function resetLetters() {
+      const buttons = document.querySelectorAll(".letter-btn");
+      buttons.forEach(b => b.disabled = false);
+      questionBox.textContent = "اضغط على حرف لعرض سؤال…";
+    }
+
+    // تصفير النقاط
+    function resetScores() {
+      document.getElementById("score1").textContent = "0";
+      document.getElementById("score2").textContent = "0";
+    }
+  </script>
+</body>
+</html>
